@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "encrypted": "rug3rytyPgABDKNuU3WiEhAEkNjLCSTgSLB7a463mVFOBZClzRsGnYfic4LPnOdKnLhXpqqIP8TgACPuueRIOt+5us7zNcqx+Wytj6iaZ0k=",
+    "decoded": {
+      "deviceSn": "F13-PROTOCOL-FIXTURE",
+      "fwVersion": "2.2.8",
+      "battery": 84,
+      "sdcard": 1
+    }
+  },
+  "config": {
+    "encrypted": "T8E7pxGo1ApZo9jA2CCJim8jMeH2k437BdKM+PztFdRuCTco2xGugHAWK5AENp66KiGvpz/9Y4Z+Ti+pE/V4Ew==",
+    "decoded": {
+      "interval": 720,
+      "sdcardMode": 1,
+      "order": "random"
+    }
+  }
+}
