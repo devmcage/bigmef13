@@ -15,7 +15,7 @@ function fixture() {
     if(path==='/getFileList')return Buffer.from(headers.dir==='photos'?'dir:\noriginal\ncollection\nfile:\n':'dir:\nfile:\n'+[...files].join('\n'));
     if(path==='/preCheckUpload') {assert.equal(method,'PUT');assert.equal(headers.refreshNow,'false');return Buffer.from('ok');}
     if(path==='/upload') {assert.equal(method,'PUT');assert.equal(body.length,960000);assert.equal(headers.refreshNow,'false');assert.equal(headers.checkSum,'0');assert.equal(headers.dir,undefined);files.add(headers.md5);return Buffer.from('ok');}
-    if(path==='/deleteFile') {assert.equal(method,'DELETE');for(const p of body.toString().split('\n'))files.delete(p.slice(1));return Buffer.from('ok');}
+    if(path==='/deleteFile') {assert.equal(method,'DELETE');assert.ok(!body.toString().includes('\n'));files.delete(body.toString().slice(1));return Buffer.from('ok');}
     if(path==='/syncCarouselList') {assert.equal(method,'PUT');playlist=body.toString();return Buffer.from('ok');}
     if(path==='/setCarouselConfig') {assert.equal(method,'PUT');config=JSON.parse(cipher.decrypt(body.toString()));return Buffer.from('ok');}
     if(path==='/getFile')return Buffer.from(headers.path==='playlist.bat'?playlist:JSON.stringify(config));

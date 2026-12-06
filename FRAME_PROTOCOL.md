@@ -72,3 +72,11 @@ color fidelity. Studio does not change ownership, networking or firmware.
 
 
 Folder creation uses the protocol NUL-marker upload in bin, original and thumb directories; rename uses moveFile and deletion uses deleteFile. The known directory-list cache is invalidated before root read-back. Root and Uncategorized are protected. Rename verifies file data and updates playlists. Destructive folder removal requires a confirmed current-content snapshot.
+
+Photo deletion sends one literal UTF-8 path per `DELETE /deleteFile` request.
+It does not use the newline-separated playlist format. For physical storage,
+Studio invalidates each affected `bin/filelist.bat` cache, refreshes the folder,
+and checks the exact selected files with `GET /getFile`. HTTP success alone does
+not count as removal. A failed batch stops without retrying writes, reports how
+many removals were verified, and refreshes the gallery and selection. Only the
+selected display files and their listing caches are deleted by this operation.

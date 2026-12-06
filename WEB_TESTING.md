@@ -2,7 +2,7 @@
 
 ## Start
 
-Double-click **Start-Bigme-Studio.bat** in the project folder. Leave its window open. The browser opens at http://127.0.0.1:8787/. After updating, close the old helper window before relaunching, then refresh the page.
+Double-click **Start-Bigme-Studio.bat** in the project folder. Leave its window open. The browser opens at the local URL printed by the helper. After updating, close the old helper window before relaunching, then refresh the page.
 
 ## Normal photo workflow
 
@@ -37,7 +37,7 @@ The helper verifies saved file paths and mode read-back. Physical refresh timing
 
 ## Storage
 
-Use the same browser profile and http://127.0.0.1:8787/ address. Originals and backups are in IndexedDB; clearing site data can remove them. Local image processing stays in the browser. Explicit Send actions transfer packed image data through the local helper to your frame.
+Use the same browser profile and the exact local URL printed by the helper. Originals and backups are in IndexedDB; clearing site data can remove them. Local image processing stays in the browser. Explicit Send actions transfer packed image data through the local helper to your frame.
 
 ## Rebuild
 
@@ -67,3 +67,10 @@ flutter build web --no-web-resources-cdn
 Choose Manage folders in the frame storage card. Create initializes the three photo asset directories. Rename checks stored file data and rewrites saved playlist references; an active affected slideshow is paused while verification runs, then resumed only after success. Remove requires typing the exact folder name and permanently deletes the folder and all its contents, including originals and thumbnails. Affected playlist entries are removed and playback remains paused. Back up important device photos first. Photos and Uncategorized are protected; category names are a single level and collisions are refused. Large renames are limited to 100 MB of verified data; use smaller photo moves if that limit is reached. HTTP success alone does not count as verification.
 
 SD card / Photos in the tree is selectable and returns to the same top-level gallery as the Photos breadcrumb. Firmware support for folder mutations requires physical validation on each frame; automated checks use a synthetic device. A partial failure is reported without automatic retries.
+
+Photo deletion regression tests cover individual path requests, stale folder
+caches, already-missing files, unchanged files despite HTTP success, omitted
+listing entries, partial failures without retries, remembered-copy cleanup, and
+selection refresh after a partial deletion. Read-only device checks confirmed
+that a cached listing can contain files which exact reads reject. No deletion
+was sent to a real frame during this diagnosis.

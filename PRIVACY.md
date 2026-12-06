@@ -4,7 +4,7 @@ This release contains application source, synthetic test fixtures, default app i
 
 ## Where your data lives
 
-- Browser: imported originals, edited copies, recipes, presets and local playlists are stored in IndexedDB for the browser profile and app origin. The usual origin is [the local app](http://127.0.0.1:8787/). Different profiles, hosts or ports have separate storage.
+- Browser: imported originals, edited copies, recipes, presets and local playlists are stored in IndexedDB for the browser profile and app origin. Use the exact local URL printed by the helper. Different profiles, hosts or ports have separate storage.
 - Helper: the ignored .runtime directory holds the verified-copy catalog and upload diagnostics. It may contain frame identifiers, hashes or paths at runtime. Never publish or share this directory without review.
 - Frame: explicit transfer actions store files and playback settings on the device. Discovery and connection use read-only requests; file deletion and playback changes require user actions.
 - Native development targets: the library is kept in app-private support storage rather than browser IndexedDB.

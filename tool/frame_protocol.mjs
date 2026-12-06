@@ -524,16 +524,67 @@ export class F13Client {
   }
   async remove(paths) {
     this.assertFiles(paths);await this.identity();
-    await this.request(this.host,'DELETE','/deleteFile',{'Content-Type':'text/plain; charset=UTF-8'},Buffer.from(paths.join('\n')));
-    // Re-list each affected folder; never infer deletion from HTTP 200 alone.
-    for (const dir of new Set(paths.map(p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):''))) {
+    paths=[...new Set(paths)];
+    const folders=new Map(), attempted=[], removed=[];
+    for(const path of paths) {
+      const dir=path.slice(0,path.lastIndexOf('/'));
       const category=this.filesystem ? /^photos\/([^/]+)\/bin$/.exec(dir)?.[1] : dir;
       if(category==null)throw Error('Deleted path cannot be verified against a known photo category.');
-      const listing=await this.list(category==='uncategorized'?'':category);
-      if (paths.some(p=>listing.files.includes(p))) throw Error('Deletion acknowledged but some files remain. Refresh before retrying.');
+      folders.set(dir,category==='uncategorized'?'':category);
     }
-    for (const p of paths) this.known.delete(p);
-    return {verified:true};
+    const headers={'Content-Type':'text/plain; charset=UTF-8'};
+    let failure;
+    // deleteFile takes one literal path, unlike syncCarouselList's line list.
+    // Never retry a write automatically, including after a timeout.
+    try {
+      for(const path of paths) {
+        attempted.push(path);
+        if(this.filesystem) {
+          // A stale index may still contain photos removed by an earlier
+          // request. Confirm their absence without sending another deletion.
+          try {await this.request(this.host,'GET','/getFile',{path:encodePath(path)});}
+          catch(e){if(/HTTP 40[04]/.test(e.message))continue;throw e;}
+        }
+        await this.request(this.host,'DELETE','/deleteFile',headers,Buffer.from(path));
+      }
+    } catch(e) {failure=e;}
+    const affected=new Set(attempted.map(p=>p.slice(0,p.lastIndexOf('/'))));
+    const listings=new Map();
+    for(const dir of affected) {
+      // Firmware keeps a filelist.bat in each physical asset directory. A
+      // successful deletion alone does not invalidate that cached listing.
+      if(this.filesystem)try {
+        await this.request(this.host,'DELETE','/deleteFile',headers,Buffer.from(`${dir}/filelist.bat`));
+      }catch(e){if(!/HTTP 40[04]/.test(e.message))failure??=e;}
+      try {listings.set(dir,await this.list(folders.get(dir)));}
+      catch(e){failure??=e;}
+    }
+    for(const path of attempted) {
+      const listing=listings.get(path.slice(0,path.lastIndexOf('/')));
+      if(!listing)continue;
+      let missing=!listing.files.includes(path);
+      if(this.filesystem) {
+        // Check the exact file as well: neither HTTP 200 on DELETE nor an
+        // empty/cached folder listing proves that the bytes were removed.
+        try {
+          await this.request(this.host,'GET','/getFile',{path:encodePath(path)});
+          missing=false;
+        }catch(e){
+          if(/HTTP 40[04]/.test(e.message)) {
+            missing=true;
+            if(listing.files.includes(path))failure??=Error('Files were removed, but the frame folder listing is still out of date.');
+          } else {failure??=e;missing=false;}
+        }
+      }
+      if(missing) {removed.push(path);this.known.delete(path);}
+    }
+    if(removed.length) {
+      const device=this.deviceKey();
+      this.savedCopies=this.savedCopies.filter(c=>c.device!==device||!removed.includes(c.path));
+      if(this.onCopiesChanged)try {await this.onCopiesChanged(this.savedCopies);}catch { /* The current session retains the verified result. */ }
+    }
+    if(failure||removed.length!==paths.length)throw Error(`Deletion incomplete: ${removed.length}/${paths.length} photo removals verified. ${failure?.message??'The frame still returns some selected files.'} Refresh before retrying.`);
+    return {verified:true,removed};
   }
   async slideshow(paths, interval, shuffle) {
     this.assertFiles(paths);

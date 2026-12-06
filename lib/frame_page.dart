@@ -323,7 +323,17 @@ class _FramePageState extends State<FramePage> {
     );
     if (answer != true) return;
     await _run(() async {
-      await bridge.call('delete', {'paths': paths, 'confirm': true});
+      try {
+        await bridge.call('delete', {'paths': paths, 'confirm': true});
+      } catch (_) {
+        // A batch can stop after removing only some photos. Refresh the
+        // selection, while retaining the original failure for the user.
+        images.clear();
+        try {
+          await _list();
+        } catch (_) {}
+        rethrow;
+      }
       selected.removeWhere(paths.contains);
       images.clear();
       await _list();
