@@ -1,5 +1,8 @@
 # Bigme Studio
 
+Version 0.3.1 fixes frame photo deletion and stale folder listings. See
+[CHANGELOG.md](CHANGELOG.md) for the changes and update instructions below.
+
 Prepare a photo and send it directly to your Bigme F13.
 
 ## Personal use only
@@ -21,7 +24,7 @@ flutter build web --no-web-resources-cdn
 node tool/serve.mjs --open-browser
 ```
 
-On Windows, after building, you can instead double-click **Start-Bigme-Studio.bat**. Keep the helper running while using the app; Ctrl+C stops it. Open [Bigme Studio locally](http://127.0.0.1:8787/) if the browser does not open automatically. On macOS/Linux the same Node command starts the helper. Native platform targets are retained for development; the supported frame-connection workflow uses the browser and Node helper.
+On Windows, after building, you can instead double-click **Start-Bigme-Studio.bat**. Keep the helper running while using the app; Ctrl+C stops it. Open the local URL printed by the helper if the browser does not open automatically. On macOS/Linux the same Node command starts the helper. Native platform targets are retained for development; the supported frame-connection workflow uses the browser and Node helper.
 
 Wake your F13 and connect it to the same trusted local network as your computer. Choose **Find my frame**, or enter the current address displayed by your own frame. There is no preconfigured personal frame address or pairing identity. No Android companion package or Bigme cloud login is needed.
 

@@ -111,7 +111,74 @@ class PauseBridge extends GalleryBridge {
   }
 }
 
+class PartialDeleteBridge extends GalleryBridge {
+  final files = [
+    'photos/uncategorized/bin/first_f13',
+    'photos/uncategorized/bin/second_f13',
+  ];
+  @override
+  Future<dynamic> call(
+    String operation, [
+    Map<String, dynamic> body = const {},
+  ]) async {
+    if (operation == 'list') {
+      calls.add((operation, body));
+      return {'files': List.of(files), 'dirs': <String>[]};
+    }
+    if (operation == 'delete') {
+      calls.add((operation, body));
+      files.removeAt(0);
+      throw StateError('Deletion incomplete: 1/2 photo removals verified.');
+    }
+    return super.call(operation, body);
+  }
+}
+
 void main() {
+  testWidgets(
+    'partial deletion refreshes photos and selection while retaining the failure',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final bridge = PartialDeleteBridge();
+      addTearDown(bridge.close);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: FramePage(
+              library: Library(Directory.systemTemp),
+              bridge: bridge,
+              renderer: (_) async => samplePhoto(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Select folder photos'));
+      await tester.tap(find.text('Select folder photos'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Delete selected'));
+      await tester.tap(find.text('Delete selected'));
+      await tester.pumpAndSettle();
+      expect(bridge.calls.where((c) => c.$1 == 'delete'), isEmpty);
+      await tester.tap(find.text('Delete permanently'));
+      await tester.pumpAndSettle();
+      expect(bridge.calls.where((c) => c.$1 == 'delete'), hasLength(1));
+      expect(
+        find.text('Deletion incomplete: 1/2 photo removals verified.'),
+        findsOneWidget,
+      );
+      expect(find.text('Clear 1 selected'), findsOneWidget);
+      expect(find.widgetWithText(CheckboxListTile, 'first_f13'), findsNothing);
+      expect(
+        find.widgetWithText(CheckboxListTile, 'second_f13'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final width in [390.0, 1440.0]) {
     testWidgets('frame cards align and status spans the page at $width', (
       tester,

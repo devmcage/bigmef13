@@ -16,6 +16,13 @@ Save copy keeps an edited full-color image locally. Send to frame makes a new pr
 
 ## Updating
 
+Version 0.3.1 fixes deletion verification and stale gallery entries. Photo
+deletion removes the selected display files; it leaves their original and
+thumbnail companions on the frame. Removing an entire folder deletes all of
+its contents. After a partial failure, the gallery refreshes and the error
+reports how many removals were verified. Review the remaining selection before
+trying another deletion.
+
 Pull the sanitized GitHub branch, run flutter pub get, recompile the worker and rebuild web. Stop the previous helper, restart it, then hard-refresh the browser. Keeping the same browser profile and origin preserves its IndexedDB library. Do not clear site data during an update. Keep personal photos and runtime state outside the repository.
 
 ## Troubleshooting
